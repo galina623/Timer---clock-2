@@ -1,0 +1,203 @@
+<div id="NEON_CLOCK_TIMER">
+  <style>
+    #NEON_CLOCK_TIMER {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    #NEON_CLOCK_TIMER .clock-face {
+      position: relative;
+      width: min(90vw, 90vh, 420px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    #NEON_CLOCK_TIMER .neon-ring {
+      position: absolute;
+      inset: 4%;
+      border-radius: 50%;
+      border: 5px solid #00eaff;
+      box-shadow:
+        0 0 10px #00eaff,
+        0 0 24px #00eaff,
+        0 0 48px #00eaff,
+        inset 0 0 18px #00eaff;
+    }
+
+    #NEON_CLOCK_TIMER .inner-ring {
+      position: absolute;
+      inset: 13%;
+      border-radius: 50%;
+      border: 3px solid #ff35e8;
+      box-shadow:
+        0 0 8px #ff35e8,
+        0 0 22px #ff35e8,
+        inset 0 0 14px #ff35e8;
+    }
+
+    #NEON_CLOCK_TIMER .mark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 4px;
+      height: 16px;
+      background: #eaffff;
+      border-radius: 4px;
+      transform-origin: 50% 170px;
+      box-shadow: 0 0 8px #00eaff, 0 0 16px #00eaff;
+    }
+
+    #NEON_CLOCK_TIMER .m1  { transform: translate(-50%, -170px) rotate(0deg); }
+    #NEON_CLOCK_TIMER .m2  { transform: translate(-50%, -170px) rotate(30deg); }
+    #NEON_CLOCK_TIMER .m3  { transform: translate(-50%, -170px) rotate(60deg); }
+    #NEON_CLOCK_TIMER .m4  { transform: translate(-50%, -170px) rotate(90deg); }
+    #NEON_CLOCK_TIMER .m5  { transform: translate(-50%, -170px) rotate(120deg); }
+    #NEON_CLOCK_TIMER .m6  { transform: translate(-50%, -170px) rotate(150deg); }
+    #NEON_CLOCK_TIMER .m7  { transform: translate(-50%, -170px) rotate(180deg); }
+    #NEON_CLOCK_TIMER .m8  { transform: translate(-50%, -170px) rotate(210deg); }
+    #NEON_CLOCK_TIMER .m9  { transform: translate(-50%, -170px) rotate(240deg); }
+    #NEON_CLOCK_TIMER .m10 { transform: translate(-50%, -170px) rotate(270deg); }
+    #NEON_CLOCK_TIMER .m11 { transform: translate(-50%, -170px) rotate(300deg); }
+    #NEON_CLOCK_TIMER .m12 { transform: translate(-50%, -170px) rotate(330deg); }
+
+    #NEON_CLOCK_TIMER .timer-text {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      color: #ffffff;
+      font-size: clamp(42px, 12vw, 82px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow:
+        0 0 8px #ffffff,
+        0 0 18px #00eaff,
+        0 0 36px #00eaff;
+      z-index: 5;
+    }
+
+    #NEON_CLOCK_TIMER .hub {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow:
+        0 0 10px #ffffff,
+        0 0 22px #ff35e8,
+        0 0 38px #00eaff;
+      flex: 0 0 auto;
+    }
+
+    #NEON_CLOCK_TIMER .hand {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-origin: bottom center;
+      border-radius: 999px;
+      z-index: 4;
+    }
+
+    #NEON_CLOCK_TIMER .minute-hand {
+      width: 7px;
+      height: 33%;
+      background: #00eaff;
+      box-shadow: 0 0 12px #00eaff, 0 0 25px #00eaff;
+      transform: translate(-50%, -100%) rotate(0deg);
+    }
+
+    #NEON_CLOCK_TIMER .second-hand {
+      width: 4px;
+      height: 39%;
+      background: #ff35e8;
+      box-shadow: 0 0 12px #ff35e8, 0 0 25px #ff35e8;
+      transform: translate(-50%, -100%) rotate(0deg);
+    }
+  </style>
+
+  <div class="clock-face">
+    <div class="neon-ring"></div>
+    <div class="inner-ring"></div>
+
+    <div class="mark m1"></div>
+    <div class="mark m2"></div>
+    <div class="mark m3"></div>
+    <div class="mark m4"></div>
+    <div class="mark m5"></div>
+    <div class="mark m6"></div>
+    <div class="mark m7"></div>
+    <div class="mark m8"></div>
+    <div class="mark m9"></div>
+    <div class="mark m10"></div>
+    <div class="mark m11"></div>
+    <div class="mark m12"></div>
+
+    <div class="hand minute-hand" id="minuteHand"></div>
+    <div class="hand second-hand" id="secondHand"></div>
+
+    <div class="timer-text">
+      <span id="minutesText">05</span>
+      <span class="hub"></span>
+      <span id="secondsText">00</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TOTAL_SECONDS = 5 * 60;
+
+      let currentSeconds = TOTAL_SECONDS;
+      let timerInterval = null;
+
+      const minutesText = document.getElementById("minutesText");
+      const secondsText = document.getElementById("secondsText");
+      const minuteHand = document.getElementById("minuteHand");
+      const secondHand = document.getElementById("secondHand");
+
+      function updateTimer() {
+        const minutes = Math.floor(currentSeconds / 60);
+        const seconds = currentSeconds % 60;
+
+        minutesText.textContent = String(minutes).padStart(2, "0");
+        secondsText.textContent = String(seconds).padStart(2, "0");
+
+        const progress = 1 - currentSeconds / TOTAL_SECONDS;
+
+        minuteHand.style.transform =
+          "translate(-50%, -100%) rotate(" + progress * 360 + "deg)";
+
+        secondHand.style.transform =
+          "translate(-50%, -100%) rotate(" + (60 - seconds) * 6 + "deg)";
+      }
+
+      function startTimer() {
+        if (timerInterval) return;
+
+        timerInterval = setInterval(function () {
+          if (currentSeconds > 0) {
+            currentSeconds--;
+            updateTimer();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            minutesText.textContent = "00";
+            secondsText.textContent = "00";
+          }
+        }, 1000);
+      }
+
+      updateTimer();
+      startTimer();
+    })();
+  </script>
+</div>
